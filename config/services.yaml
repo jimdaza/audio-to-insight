@@ -1,0 +1,169 @@
+# =============================================================================
+#  The language-model services: what DKFZ's IT (ITCF) and Blablador decide.
+#
+#  When one of them changes a model name, an alias, an address, a limit or a
+#  key, the fix is a line here, and nothing else in the code. Then:
+#
+#      make services        what this file says, and whether the services
+#                           agree (keys, models offered, the model behind
+#                           an alias); safe, sends no interview text
+#      make test            the tests check this file's form
+#
+#  docs/MAINTENANCE.md says, case by case, what to change. Record the date
+#  and the source (an email, a web page) of every change in a comment, and
+#  note it in CLAUDE.md ("The language-model services") in the
+#  same commit: results name the model that made them, so a change of model
+#  is a change in the thesis data.
+#
+#  Everything here is public knowledge about the services; no key, ever.
+#  Keys live in .env only (make setup asks for them).
+#
+#      make models          every model a service offers, with what the
+#                           pipeline makes of it (in use, usable, refused)
+#
+#  Another OpenAI-compatible service (an institution's own API) is one more
+#  entry below, of type openai, copied from the template at the end. It is
+#  used only once the owner has cleared it for interview transcripts:
+#  `cleared` records who decided, when, and on what grounds (without it the
+#  entry is refused). make setup then offers it.
+# =============================================================================
+
+# The service when a computer has chosen none (make setup).
+default_service: dkfz
+
+services:
+
+  # --- DKFZ's own API (ITCF). Only inside DKFZ's network (Dienst or VPN). ---
+  dkfz:
+    type: openai
+    label: DKFZ API
+    url: https://llm-api.aic.dkfz.de/v1
+    key: DKFZ_API_KEY
+    key_from: a personal key from ITCF
+    where: only inside DKFZ's network (Dienst or VPN)
+    cleared: owner, 2026-10-16 (DKFZ's own servers; docs/DATA-PROTECTION.md)
+    # The translation model (owner, 2026-10-28: GLM 5.3 Flash, chosen blind
+    # against Gemma 4, Qwen 3.8 and DeepL). Its name since ITCF's notice of
+    # 2026-10-31 (from 11.11.26 only dkfz/<model-name> works); it was
+    # zai-org/GLM-5.3-Flash before, the same model.
+    translation_model: dkfz/glm-5.3-flash
+    # The coding model: none until make coding-eval has chosen one (the run
+    # then says "coding not configured"; the demo uses translation_model).
+    coding_model: ""
+    # ITCF, 11.11.26: a model only as dkfz/<model-name>; manufacturer names
+    # and the old aliases (advanced, frontier, basic-linguistic,
+    # gemma-4-31B-it-without-reasoning) are switched off.
+    name_prefix: dkfz/
+    # Aliases DKFZ repoints to newer models without notice: refused, so a
+    # transcript always names the model that made it.
+    refused_aliases: [dkfz/default, dkfz/text, dkfz/small-coding, dkfz/complex]
+    # A model whose thinking cannot be switched off (no family in
+    # thinking_off below): refuse it (owner, 2026-10-28), or keep the
+    # model's default ("model default").
+    unknown_thinking: refuse
+    # ITCF, 11.11.26; per key (owner, 2026-10-31).
+    limits: 100 requests and 500,000 tokens a minute, per key
+    key_refused: a new key from ITCF, then make setup
+
+  # --- Helmholtz Blablador at FZJ (Juelich). Cleared for interview
+  #     transcripts (owner, 2026-10-31). Its API guide:
+  #     https://sdlaml.pages.jsc.fz-juelich.de/ai/guides/blablador_api_access
+  blablador:
+    type: openai
+    label: Blablador
+    url: https://api.blablador.fz-juelich.de/v1
+    key: BLABLADOR_API_KEY
+    key_from: a Helmholtz Codebase token (scope read_user, valid at most a year)
+    where: from any network
+    cleared: owner, 2026-10-31 (internal Helmholtz infrastructure, does not learn from the data; docs/DATA-PROTECTION.md)
+    # The closest equivalent of DKFZ's GLM 5.3 Flash (owner, 2026-10-31:
+    # the collaborator works on Blablador only): Blablador's own build of
+    # the same model, 4-bit (AWQ). Experimental on Blablador: it may vanish
+    # or be repointed. The model behind the alias is recorded in every
+    # result; if Blablador drops it, every run stops with the list of what
+    # it offers, and this line is changed deliberately (alias-large, Qwen
+    # 3.8 Flash Next, is its stable first choice).
+    translation_model: alias-glm-5.3-flash
+    coding_model: ""
+    name_prefix: ""
+    refused_aliases: []
+    # Blablador names models by aliases: the switch of the model behind it
+    # (`root` in /v1/models) is used; with none known, the model's default.
+    unknown_thinking: model default
+    # Its API guide, 2026-10-31, for users outside FZJ: alias-large 10,
+    # alias-fast 30, alias-huge 5 requests a minute; a 429 blocks for 60 s,
+    # doubling with every further violation, up to an hour.
+    limits: per model, e.g. alias-large 10 requests a minute (outside FZJ)
+    key_refused: a Helmholtz Codebase token expires after a year; make a new one (read_user), then make setup
+
+  # --- A model in Ollama on this Mac. Nothing leaves the Mac. ---
+  ollama:
+    type: ollama
+    label: Ollama
+    url: http://127.0.0.1:11434
+    key: ""
+    where: this Mac only (Apple Silicon, M1 or later)
+    translation_model: ""   # named on the command line (docs/LOCAL-MODELS.md)
+    coding_model: ""
+
+# How thinking is switched off, by model family, found in the model's name
+# (or the name of the model behind an alias). The owner's test on DKFZ's
+# server, 2026-10-28: Qwen 3.6 and 3.8 650 and 201 tokens down to 14 and 12;
+# GLM 5.3 Flash ignores enable_thinking (it only hides it), reasoning_effort
+# "low" took it to 13. gpt-oss has no off; "low" is its least (recorded as
+# thinking "low"). A new family: one line here, after the same test.
+thinking_off:
+  qwen: {chat_template_kwargs: {enable_thinking: false}}
+  glm: {reasoning_effort: low}
+  gpt-oss: {reasoning_effort: low}
+
+# Names that are not chat models, refused before any text is sent (regular
+# expressions, any case): embeddings (DKFZ: dkfz/deepset-mxbai-embed-de-
+# large-v1, dkfz/e5-mistral-7b-instruct), rerankers (dkfz/bge-reranker-v2-m3),
+# images, Blablador's PII anonymizer (de-identification is the reviewer's
+# step, never automatic), and OpenAI's old names, which Blablador maps to its
+# embeddings model.
+not_chat:
+  - embed
+  - rerank
+  - e5-mistral
+  - image
+  - flux
+  - anonymi[sz]er
+  - ^gpt-3\.5-turbo$
+  - ^text-davinci-003$
+
+# Speech recognition on a server (DKFZ offers dkfz/whisper-large-v3): never,
+# on any service. Audio is transcribed on this machine only (hard rule 1).
+# Never remove this list.
+server_asr:
+  - whisper
+  - transcri
+  - speech-to-text
+  - \basr\b
+
+# A 429 that says when it resets, or how long to wait (Retry-After, seconds
+# in its answer, else a minute), is waited out when the wait is at most
+# max_wait_seconds, up to retries times; a longer one stops the run.
+throttle:
+  max_wait_seconds: 300
+  retries: 3
+
+# --- Template: another OpenAI-compatible service -------------------------------
+# Copy under services:, without the leading "# ", fill in, then make services.
+#
+#  myinstitute:
+#    type: openai
+#    label: My Institute's API
+#    url: https://llm.example.org/v1          # https only
+#    key: MYINSTITUTE_API_KEY                 # the .env line make setup writes
+#    key_from: a personal key from the institute's IT
+#    where: only inside the institute's network
+#    cleared: owner, YYYY-MM-DD (why it is safe for interview transcripts)
+#    translation_model: exact-model-id        # make models lists them
+#    coding_model: ""
+#    name_prefix: ""
+#    refused_aliases: []                      # names the service repoints
+#    unknown_thinking: refuse                 # or: model default
+#    limits: ...
+#    key_refused: where to get a new key

@@ -1,0 +1,23 @@
+# One pipeline run on the Linux VM: transcribe what is waiting, then exit
+# (owner's decision, 2026-10-26: runs on a schedule, never a resident
+# service). Installed by: sudo scripts/vm.sh schedule (which fills in the
+# paths); started by audio-to-insight.timer.
+[Unit]
+Description=audio-to-insight: one pipeline run
+Documentation=file://@APP@/docs/VM.md
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=@APP@/scripts/vm.sh run
+# A run ends by itself: each recording has its own time budget (22 hours at
+# most) and the run stops when nothing is left.
+TimeoutStartSec=infinity
+# docker run passes a stop on to the pipeline, which stops cleanly (the
+# engine stopped, the lock note removed, the saved transcription kept).
+TimeoutStopSec=180
+ExecStopPost=-/usr/bin/docker stop -t 120 audio-to-insight-run
+Nice=10
+IOSchedulingClass=idle

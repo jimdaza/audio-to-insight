@@ -1,0 +1,71 @@
+# Install once with:  make hooks
+# Runs on every commit. Do not bypass with --no-verify.
+
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+        name: "Block secrets from entering git"
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-added-large-files
+        name: "Block files over 5 MB (audio and models do not belong in git)"
+        args: ["--maxkb=5120"]
+        # The speaker model pack is kept in git, unmodified (CLAUDE.md).
+        exclude: ^model-pack/
+      - id: end-of-file-fixer
+        exclude: ^model-pack/
+      - id: trailing-whitespace
+        exclude: ^model-pack/
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: detect-private-key
+
+  # The same ruff as `make lint` (requirements/pipeline.in): ruff's default
+  # rules change between versions and there is no ruff config, so two
+  # versions judge the same code differently (0.8.4 here passed what 0.16.10
+  # flagged, 2026-10-29). tests/test_lint_pins.py keeps the two equal.
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff (pinned)
+        entry: ruff check --fix
+        language: python
+        additional_dependencies: ["ruff==0.16.10"]
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format (pinned)
+        entry: ruff format
+        language: python
+        additional_dependencies: ["ruff==0.16.10"]
+        types_or: [python, pyi]
+
+  # Shell scripts: shellcheck's warnings and errors (style notes such as
+  # `a && b || c` are left to the author). Pinned like ruff.
+  - repo: local
+    hooks:
+      - id: shellcheck
+        name: shellcheck (pinned)
+        entry: shellcheck --severity=warning
+        language: python
+        additional_dependencies: ["shellcheck-py==0.11.0.1"]
+        types: [shell]
+        exclude: ^model-pack/
+
+  - repo: local
+    hooks:
+      - id: ascii-only
+        name: "Enforce ASCII-only punctuation (project convention)"
+        entry: python3 scripts/check_ascii.py
+        language: system
+        types: [text]
+        exclude: ^model-pack/
+
+      - id: no-participant-data
+        name: "Block participant data file types"
+        entry: python3 scripts/check_no_data.py
+        language: system
+        pass_filenames: true

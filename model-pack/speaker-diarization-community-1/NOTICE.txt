@@ -1,0 +1,7 @@
+pyannote speaker-diarization-community-1, revision 3533c8cf8e369892e6b79ff1bf80f7b0286a54ee
+by pyannoteAI / Herve Bredin and contributors
+Source: https://huggingface.co/pyannote/speaker-diarization-community-1
+Licence: Creative Commons Attribution 4.0 International (CC-BY-4.0),
+https://creativecommons.org/licenses/by/4.0/
+Unmodified: the files of that revision, packed for audio-to-insight on
+2026-10-26. The checksums of every file are in PACK.json.

@@ -1,0 +1,9 @@
+# What builds the few packages that come only as source code, in the Linux
+# VM's image (vm/Dockerfile): antlr4-python3-runtime, julius and primepy
+# (pure Python) and kenlm (C++, for Omnilingual). Pinned like everything
+# else (CLAUDE.md, hard rule 6), so the build itself is reproducible; uv
+# reads them as build constraints. The Mac builds these with its own
+# packaging tools. Re-lock: make linux-locks.
+setuptools==84.0.0
+wheel==0.48.0
+cmake==4.4.4

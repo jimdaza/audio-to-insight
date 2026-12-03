@@ -1,0 +1,38 @@
+# =============================================================================
+#  Every version is pinned. A transcript must be attributable to an exact
+#  dependency set. Do not relax a pin without recording the change in
+#  docs/REPRODUCIBILITY.md and cutting a new tag.
+#
+#  Verify any version change resolves on macOS arm64 before committing (see
+#  the header of requirements/pipeline.lock.txt).
+# =============================================================================
+
+# --- ASR, alignment and diarization ------------------------------------------
+# Newest releases as of 2026-10-08. whisperx 3.8.6 itself requires torch 2.8.x
+# (and torchcodec <0.8), so torch stays at 2.8 until whisperx moves.
+whisperx==3.8.6
+faster-whisper==1.2.1
+ctranslate2==4.8.2
+pyannote.audio==4.0.7
+
+# From PyPI; on macOS arm64 that build includes the Apple GPU (mps) backend
+# that diarization uses.
+torch==2.8.0
+torchaudio==2.8.0
+
+# --- Orchestration -----------------------------------------------------------
+# rclone is a binary installed by scripts/native.sh (RCLONE_PIN), not a pip
+# package.
+pyyaml==6.0.3
+python-dotenv==1.2.4
+tenacity==9.2.1
+
+# --- Output ------------------------------------------------------------------
+python-docx==1.2.0
+
+# --- Benchmarking ------------------------------------------------------------
+jiwer==4.0.0
+
+# --- Development -------------------------------------------------------------
+pytest==9.1.1
+ruff==0.16.10

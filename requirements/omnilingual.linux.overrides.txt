@@ -1,0 +1,6 @@
+# The Linux VM only (make linux-locks): fairseq2n's Linux build on PyPI needs
+# CUDA's torch; the CPU build of the same release comes from fairseq2's own
+# index, by its exact file (the lock adds its hash). Everything else comes
+# from PyPI, as on the Mac: fairseq2's index serves its own, different
+# fairseq2 0.6 file under the same name.
+fairseq2n @ https://fair.pkg.atmeta.com/fairseq2/whl/pt2.8.0/cpu/fairseq2n/fairseq2n-0.6%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl

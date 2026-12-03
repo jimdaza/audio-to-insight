@@ -1,0 +1,8 @@
+# The pipeline AND Omnilingual in ONE environment: a test (2026-10-09).
+# fairseq2 0.6 declares numpy~=1.23, WhisperX 3.8 needs numpy>=2.1. fairseq2n
+# has no NumPy C-API use and its Python code uses only NumPy-2 APIs, so the
+# cap looks declarative: numpy is overridden to the pipeline's own version
+# (combined.override.txt). If ENGINE=whisperx and ENGINE=omnilingual give the
+# same text here as in their own environments, one environment is enough.
+-r ../../requirements/pipeline.in
+omnilingual-asr==0.2.0

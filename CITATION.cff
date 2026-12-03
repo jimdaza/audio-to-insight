@@ -1,0 +1,40 @@
+# Keep this file true to the code: it is what a reader cites (corrected
+# 2026-10-31: it still described a redaction stage and an egress log, both
+# removed long ago). Filled in for the public release v0.9.0 (2026-12-03);
+# the Zenodo DOI goes under `identifiers` once the release is archived.
+cff-version: 1.2.0
+title: "audio-to-insight: a local-first, open-source pipeline from multilingual interview audio to reviewed transcripts, translations and AI coding"
+message: "If you use this software, please cite it using these metadata."
+type: software
+authors:
+  - given-names: Jimmy
+    family-names: Daza
+    orcid: "https://orcid.org/0000-0001-9902-5440"
+    affiliation: "German Cancer Research Center (DKFZ), Division of Policy and Implementation Research for Cancer Prevention (C170)"
+repository-code: "https://github.com/jimdaza/audio-to-insight"
+abstract: >-
+  A local-first, open-source pipeline for qualitative interview research.
+  Interview audio is transcribed, aligned and diarized entirely on the
+  researcher's own machine (open speech models on the Apple GPU, or on the CPU
+  of an in-house Linux server), and never leaves it. The pipeline writes a
+  reviewer-ready transcript; de-identification is a human step: a reviewer
+  corrects the transcript, replaces direct identifiers and marks it reviewed.
+  Only reviewed transcripts are translated into English and given a first AI
+  coding pass, by open-weight language models running on the same machine or
+  on an in-house or research-network service chosen by name; every AI quote is
+  located in the real text or rejected, and the AI codes as its own coder in a
+  REFI-QDA project for QualCoder or MAXQDA, for people to review. Every result
+  records the commit, package versions, models and settings that produced it,
+  and timings are kept for every stage.
+keywords:
+  - qualitative research
+  - automatic speech recognition
+  - speaker diarization
+  - machine translation
+  - thematic analysis
+  - local language models
+  - data protection
+  - reproducible research
+license: MIT
+version: 0.9.0
+date-released: 2026-12-03

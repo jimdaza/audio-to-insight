@@ -1,0 +1,19 @@
+{
+  "purpose": "the install's speech test (audio_to_insight.warmup)",
+  "files": {
+    "en.flac": {
+      "size": 906724,
+      "sha256": "eda7d5980ed3d43332258fa8fdea1d8ff03acc3c20fba3c59497ae90bc3c5f54",
+      "language": "en",
+      "seconds": 45,
+      "source": "https://archive.org/download/ozymandias_librivox/ozymandias_of_egypt_shelley_krs.mp3"
+    },
+    "de.flac": {
+      "size": 686627,
+      "sha256": "8944a9d3a767e5ff95b0742459f2df6fca9d03a30c7b313f48f1835588e7a2a4",
+      "language": "de",
+      "seconds": 45,
+      "source": "https://archive.org/download/wilderosen_2501_librivox/wilderosen_04_aston.mp3"
+    }
+  }
+}

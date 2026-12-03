@@ -1,0 +1,46 @@
+title = "audio-to-insight secret scanning"
+
+[extend]
+useDefault = true
+
+# -- Project-specific detectors -----------------------------------------------
+
+[[rules]]
+id = "huggingface-token"
+description = "Hugging Face access token"
+regex = '''hf_[A-Za-z0-9]{30,}'''
+tags = ["token", "huggingface"]
+
+[[rules]]
+id = "blablador-key"
+description = "Blablador / Helmholtz AI API key"
+regex = '''(?i)(blablador|helmholtz)[_-]?(api)?[_-]?key['"\s:=]{1,10}[A-Za-z0-9._\-]{16,}'''
+tags = ["token", "blablador"]
+
+[[rules]]
+id = "nextcloud-app-password"
+description = "Nextcloud app password (five groups of five)"
+regex = '''\b[a-zA-Z0-9]{5}-[a-zA-Z0-9]{5}-[a-zA-Z0-9]{5}-[a-zA-Z0-9]{5}-[a-zA-Z0-9]{5}\b'''
+tags = ["password", "nextcloud"]
+
+[[rules]]
+id = "webdav-url-with-credentials"
+description = "WebDAV or HTTP URL containing inline credentials"
+regex = '''https?://[^/\s:@]+:[^/\s:@]+@'''
+tags = ["credentials", "url"]
+
+# -- Allow-list ---------------------------------------------------------------
+
+[allowlist]
+description = "Examples, fixtures and documentation placeholders"
+paths = [
+  '''\.gitleaks\.toml$''',
+  '''.*\.example$''',
+  '''.*\.example\..*$''',
+  '''^tests/fixtures/''',
+]
+regexes = [
+  '''hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx''',
+  '''YOUR_[A-Z_]+_HERE''',
+  '''CHANGEME''',
+]

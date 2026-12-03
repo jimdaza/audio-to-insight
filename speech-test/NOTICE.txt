@@ -1,0 +1,21 @@
+The speech test's recordings
+============================
+
+Two short public-domain readings from LibriVox, used by the install's
+speech test (src/audio_to_insight/warmup.py) to prepare the English and
+German speech models. They are not interview data.
+
+en.flac  "Ozymandias of Egypt" by Percy Bysshe Shelley, read by a LibriVox
+         volunteer (KRS), LibriVox weekly poetry project, August 2006.
+         https://librivox.org/ozymandias-of-egypt-by-percy-bysshe-shelley/
+         Public domain (LibriVox).
+
+de.flac  "Weihe" from "Wilde Rosen" by Louise Aston, read in German by
+         AliceStein for LibriVox.
+         https://librivox.org/wilde-rosen-by-louise-aston/
+         Public Domain Mark 1.0.
+
+Each is the first 45 seconds of the reading, as 16 kHz mono FLAC:
+  ffmpeg -i SOURCE.mp3 -t 45 -ac 1 -ar 16000 -sample_fmt s16 -map_metadata -1 X.flac
+Sources and SHA-256 of both files: PACK.json. Thanks to LibriVox and its
+volunteers.

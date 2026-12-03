@@ -1,0 +1,15 @@
+# Starts audio-to-insight.service: soon after the VM starts, soon after this
+# timer is enabled, then @EVERY@ minutes after each run ends. A run still
+# going is never started twice. Installed by: sudo scripts/vm.sh schedule
+[Unit]
+Description=audio-to-insight: a pipeline run every @EVERY@ minutes
+
+[Timer]
+OnBootSec=10min
+OnActiveSec=2min
+OnUnitInactiveSec=@EVERY@min
+RandomizedDelaySec=60
+Unit=audio-to-insight.service
+
+[Install]
+WantedBy=timers.target

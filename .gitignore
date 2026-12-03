@@ -1,0 +1,113 @@
+# =============================================================================
+#  Nothing in this file is optional. Read docs/DATA-PROTECTION.md before
+#  relaxing any rule here.
+#
+#  Three categories must never enter git:
+#    1. Secrets      - tokens, passwords, rclone configs
+#    2. Participant  - audio, transcripts, DOCX, coded output
+#    3. Local state  - model weights, caches, logs, completion markers
+# =============================================================================
+
+# --- 1. Secrets --------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.env
+!*.env.example
+config/config.yaml
+config/rclone.conf
+secrets/
+*.pem
+*.key
+!**/*.pub
+
+# --- 2. Participant data -----------------------------------------------------
+data/
+work/
+staging/
+*.wav
+*.WAV
+*.mp3
+*.MP3
+*.m4a
+*.M4A
+*.flac
+*.FLAC
+*.ogg
+*.OGG
+*.mp4
+*.MP4
+*.mkv
+*.MKV
+*.mov
+*.MOV
+*.docx
+!docs/**/*.example.docx
+*.srt
+*.vtt
+*.tsv
+transcripts/
+coded/
+# AI kickstart output: a .qdpx holds the full interview text
+*.qdpx
+*.QDPX
+*.qde
+
+# JSON is a transcript format here, so it is excluded by default.
+# Config and fixture JSON must be allow-listed explicitly.
+*.json
+!tests/fixtures/*.json
+!.vscode/*.json
+!**/package.json
+# Tool config, anchored to these exact paths so no transcript can slip through
+# a looser pattern: neither is a data format, both are needed by OpenCode.
+!/opencode.json
+!.github/opencode-ci.json
+
+# --- 3. Local state ----------------------------------------------------------
+models/
+.cache/
+logs/
+*.log
+state/
+.benchmarks/
+bench/*.jsonl
+
+# --- Python ------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+.venv-*/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# --- macOS -------------------------------------------------------------------
+.DS_Store
+.AppleDouble
+Icon?
+._*
+
+# --- Editors -----------------------------------------------------------------
+.idea/
+*.swp
+
+# The speaker model pack (model-pack/) is kept in git, unmodified (CC-BY-4.0,
+# credit in its NOTICE.txt). Only the old Desktop zips stay out. Its
+# exception is the last rule, after *.json and the rest.
+audio-to-insight-model-pack-*.zip
+
+# The Nextcloud address make bundle puts into a zip (never in git)
+config/nextcloud-server
+
+# Last: every file of the speaker model pack is kept (see above).
+!model-pack/**
+
+# The speech test's two public-domain recordings (speech-test/NOTICE.txt),
+# by name: any other audio stays ignored.
+!speech-test/en.flac
+!speech-test/de.flac
+!speech-test/PACK.json

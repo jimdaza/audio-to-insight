@@ -1,0 +1,8 @@
+# whispermlx: whisperx's flow with Whisper on the Apple GPU (MLX). The
+# pipeline's GPU Whisper (mlx_runner.py, float16 by the owner's decision) and
+# the try-out's whispermlx engine. mlx_runner and the trial load the model
+# themselves in the chosen precision. Installed into
+# ~/audio-to-insight/venv-whispermlx by scripts/native.sh (Python 3.12, as the
+# owner's try-out). Re-lock: make env-locks.
+whispermlx==3.14.0
+mlx-whisper==0.4.3

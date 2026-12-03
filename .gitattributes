@@ -1,0 +1,4 @@
+# The speaker model pack is third-party files, kept byte for byte.
+model-pack/** -text -diff
+# The speech test's recordings, kept byte for byte (PACK.json).
+speech-test/*.flac -text -diff

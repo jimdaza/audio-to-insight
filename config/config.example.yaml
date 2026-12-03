@@ -1,0 +1,123 @@
+# Copy to config/config.yaml. Non-secret settings only; secrets live in .env.
+
+nextcloud:
+  remote: "nc"                       # rclone remote name, set by make setup
+
+  # Projects are found automatically. Any folder the account can open that
+  # contains an audio-to-insight.project file (shipped in
+  # templates/Project_Template.zip) is processed; folders without it are never
+  # touched. Nothing to edit here when a new project starts. See
+  # docs/PROJECTS.md.
+  discover: true
+  discover_depth: 4                  # how many folder levels deep to look
+
+  # Optional, and normally empty: projects to process even without a marker,
+  # by folder name, e.g.  projects: ["Some Project"]
+  projects: []
+
+transcription:
+  model: "large-v3"
+
+  # WhisperX on the CPU (today the fallback): float32, by decision: slower
+  # than int8, but more accurate, and the same as every transcript the
+  # predecessor script made. An experimental variable: do not change it
+  # mid-study.
+  compute_type: "float32"
+
+  batch_size: 8
+  language: null                     # null = auto-detect per file
+  diarize: true
+  # Where speaker diarization runs. Leave unset for the default: the Apple
+  # GPU ("mps") on an Apple Silicon Mac, the CPU elsewhere (the Linux VM).
+  # Any GPU failure falls back to the CPU. Set "cpu" to force the CPU on a
+  # Mac. This moves only speaker diarization; which engine transcribes,
+  # and where, is set below (engines, whisper_engine). The benchmark row
+  # records where it actually ran.
+  # diarize_device: "cpu"
+  min_speakers: null
+  max_speakers: null
+  # Seconds of audio per Whisper chunk (whisperx's default: 30). Whisper writes
+  # at most 448 tokens of text per chunk; in some languages (Georgian, for
+  # one) 30 s of speech needs more, and the rest of the chunk is lost. The log,
+  # the DOCX and RUN_REPORT.txt say when that happened. Shorter chunks (e.g.
+  # 10) avoid it. For a one-off test: AUDIO_TO_INSIGHT_CHUNK_SIZE=10 make run
+  # chunk_size: 30
+
+  # Which engine transcribes a recording, by the language detected from the
+  # audio before transcription (VoxLingua107 and Whisper must agree; never
+  # from a project marker). Anything not listed, and an UNCERTAIN language,
+  # goes to Whisper. Moving a language is one line. Owner's decisions,
+  # docs/design/GPU-ENGINES.md. If an engine fails, the next takes over:
+  # omnilingual -> whispermlx -> WhisperX on the CPU; the run report says so.
+  # To force one engine for a whole test run: make run ENGINE=omni (or
+  # ENGINE=whisper). Each engine's files get their own ending in AI_Backup
+  # (.w, .om), so both can be kept; reviewers get one transcript.
+  engines:
+    ka: omnilingual                  # Georgian: Whisper cuts most of it off
+  # Omnilingual (Meta): on an Apple Silicon Mac on the Apple GPU in
+  # bfloat16 by the owner's decision (the library's default, in which it was
+  # measured; float32 only for a comparison run); on the Linux VM on the CPU
+  # in float32, the only precision there. Leave unset for that default.
+  omnilingual_model: omniASR_CTC_1B_v2
+  # omnilingual_precision: bfloat16
+  # Whisper: on an Apple Silicon Mac on the Apple GPU (whispermlx), in
+  # float16 by the owner's decision (the one exception to float32 for
+  # Whisper); if the GPU fails, WhisperX on the CPU in float32 takes over and
+  # the run report says so. On the Linux VM, WhisperX on the CPU in float32.
+  # Leave unset for that default; whisper_engine: whisperx puts every
+  # Whisper recording on a Mac back on the CPU.
+  # whisper_engine: whispermlx
+  whisper_precision: float16         # whispermlx's; float32 only for a comparison run
+
+  # Guarani has no wav2vec2 alignment model, so alignment is skipped for it.
+  # This is an expected routine path, not an error.
+  languages_without_alignment: ["gn"]
+
+audio_formats:
+  - wav
+  - mp3
+  - m4a
+  - flac
+  - ogg
+  - opus
+  - mp4
+  - mkv
+  - mov
+
+# Translation in every run (docs/MANUAL.md A4): each reviewed
+# ..._CORRECTED.docx in Working_On gets its ..._TRANSLATED.docx in
+# Translated/, through the service chosen for this computer at make setup
+# (DKFZ API, Blablador or a model on this Mac; without its key, nothing
+# happens and the run report says so). Each service's model is in
+# config/services.yaml, so a renamed model needs no edit here. Set backend
+# and model only to override them, e.g. to reproduce a test.
+translation:
+  enabled: true
+  # backend: dkfz            # or blablador, or ollama (on this Mac)
+  # model: ...               # default: the service's (config/services.yaml)
+  # prompt: translate-4
+
+# AI coding in every run (docs/MANUAL.md A4b): each translated transcript
+# (and each corrected English one) gets a first, inductive coding pass, and
+# Analysis/AI_Coding/ a new .qdpx whenever one was added. No default model:
+# choose it with make coding-eval; without one, the run report says "coding
+# not configured". A project's marker can add one line about the study
+# (coding_context: "..."), which wins over context here.
+coding:
+  enabled: true
+  # backend: dkfz            # default: the service chosen at make setup
+  # model: ...               # the one make coding-eval chose
+  # mode: chunks             # or whole: the interview in one call
+  # reviewer: "Your Name"    # the first user in the .qdpx
+  # context: "one line about the study"
+
+benchmark:
+  enabled: true
+  output: "bench.jsonl"               # in ~/audio-to-insight/system/state/
+
+# De-identification is NOT done here. It is a human step, performed by
+# reviewers during correction, before they rename the DOCX ..._CORRECTED.
+# See CLAUDE.md.
+#
+# LLM coding is NOT done here either. QualCoder does it, pointed at a local
+# model (Ollama) or at Blablador. See docs/QUALCODER.md.

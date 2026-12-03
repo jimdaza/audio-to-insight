@@ -1,0 +1,4 @@
+# NVIDIA FastConformer (NeMo). transformers is held below 5: left free, the
+# resolver picks a 2021 release.
+nemo_toolkit[asr]==3.0.0
+transformers>=4.51,<5

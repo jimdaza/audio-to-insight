@@ -1,0 +1,10 @@
+# Meta Omnilingual ASR (fairseq2): the pipeline's engine for the languages
+# the route table sends to it (omni_runner.py, bfloat16 by the owner's
+# decision), and the try-out's omnilingual engine. Needs libsndfile (brew
+# install libsndfile; scripts/native.sh installs it). Installed into
+# ~/audio-to-insight/venv-omnilingual by scripts/native.sh (Python 3.12, as
+# the owner's try-out). Re-lock: make env-locks.
+omnilingual-asr==0.2.0
+# torchaudio must match the torch fairseq2n is built for (2.8.0); left free,
+# the resolver picks a newer torchaudio that fails to load.
+torchaudio==2.8.0

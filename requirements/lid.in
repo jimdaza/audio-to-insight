@@ -1,0 +1,17 @@
+# Language ID before transcription (the pipeline's lid_runner.py, and make
+# lid in the try-out): SpeechBrain VoxLingua107
+# (audio language ID, 107 languages, Apache-2.0) and Whisper large-v3 detection
+# through mlx-whisper on the Apple GPU, or faster-whisper on the CPU elsewhere. torch and torchaudio
+# are held at the pipeline's pair, which is known to load on a Mac.
+# Installed into ~/audio-to-insight/venv-lid by scripts/native.sh (Python
+# 3.12, as the owner's try-out). Re-lock: make env-locks.
+speechbrain==1.1.1
+faster-whisper==1.2.1
+torch==2.8.0
+torchaudio==2.8.0
+# Whisper's own language detection on the Apple GPU (owner, 2026-10-28): the
+# same mlx and mlx-whisper as requirements/whispermlx.in, so it reads the
+# GPU's Whisper files and no second copy is downloaded. Only on Apple
+# Silicon; elsewhere (the Linux VM, an Intel Mac) faster-whisper on the CPU.
+mlx==0.32.3 ; sys_platform == "darwin" and platform_machine == "arm64"
+mlx-whisper==0.4.3 ; sys_platform == "darwin" and platform_machine == "arm64"
