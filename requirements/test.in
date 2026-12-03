@@ -1,0 +1,11 @@
+# The packages the test suite and the lint need on a machine without the
+# pipeline: the public repository's automatic check on GitHub (its
+# .github/workflows/tests.yml). The same versions as the
+# pipeline's lock, which constrains them. Locked by make linux-locks.
+jiwer
+numpy
+pytest
+python-docx
+pyyaml
+ruff
+tenacity

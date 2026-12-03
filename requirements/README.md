@@ -12,6 +12,11 @@ and `make update` install from these files; nobody needs to touch them.
 | `venv-whispermlx` | Whisper on the Apple GPU | `whispermlx.in` | `whispermlx.lock.txt` |
 | `venv-omnilingual` | Omnilingual (Georgian) | `omnilingual.in` | `omnilingual.lock.txt` |
 
+`test.in` / `test.linux.lock.txt` (made by `make linux-locks`, from the
+pipeline's lock, every file with its hash) are the few packages the test
+suite and the lint need on a machine without the pipeline: the public
+repository's automatic check on GitHub (its .github/workflows/tests.yml).
+
 The Linux VM's image (vm/Dockerfile) installs the same versions from
 `<env>.linux.lock.txt` (pipeline, lid, omnilingual), every file with its
 hash; `build.in` / `build.linux.lock.txt` pin the tools that build the few

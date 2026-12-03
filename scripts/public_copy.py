@@ -1,4 +1,4 @@
-"""The public copy of a release (owner, 2026-12-03): make public-copy TAG=...
+"""The public copy of a release (owner, 2026-12-03): make public-copy REF=...
 
 The repository stays private; the public release is a clean copy whose
 first commit is the code of a tag. This writes that copy into a folder:
@@ -39,8 +39,13 @@ LEFT_OUT = [
     "docs/design",
     "release",
 ]
-# Public pages that replace an internal one: copy -> source in the tag.
-REPLACED = {"docs/DATA-PROTECTION.md": "release/DATA-PROTECTION.md"}
+# Public files that replace an internal one, or exist only in the public
+# copy: copy -> source in the tag. The public repository's automatic check
+# (its tests on GitHub) replaces the internal .github/.
+REPLACED = {
+    "docs/DATA-PROTECTION.md": "release/DATA-PROTECTION.md",
+    ".github/workflows/tests.yml": "release/github/workflows/tests.yml",
+}
 # Exact text changed in the public copy only (a document that, inside
 # DKFZ, points at the private repository). A text no longer found stops
 # the copy, so an edit here never silently goes stale.
@@ -81,6 +86,10 @@ def problems(root: Path) -> list[str]:
         for n, line in enumerate(doc.read_text(encoding="utf-8").splitlines(), 1):
             if line and line in NOTES_LEFT_OUT:
                 continue  # the README's own note about the left-out notes
+            # A file the copy supplies itself is there (.github/workflows/
+            # tests.yml in the left-out .github/).
+            for supplied in REPLACED:
+                line = line.replace(supplied, "")
             for path in LEFT_OUT:
                 if any(
                     re.search(rf"(?<![\w/-]){re.escape(x)}", line) for x in _names(path)
@@ -119,24 +128,27 @@ def _drop_list_lines(root: Path) -> None:
 _RELEASE = re.compile(r"^v(\d+\.\d+\.\d+)$")
 
 
-def citation_mismatch(root: Path, ref: str) -> str | None:
-    """For a release tag (vX.Y.Z): CITATION.cff must name that version, or
-    "Cite this repository" and the archive would name the wrong one."""
-    m = _RELEASE.match(ref)
+def citation_mismatch(root: Path, ref: str, published: str | None = None) -> str | None:
+    """CITATION.cff must name the version people will cite: the release
+    tag's (vX.Y.Z), or, for a push without a release, `published`, the
+    latest release published on the public repository. Otherwise "Cite
+    this repository" and the archive would name a version that is wrong,
+    or does not exist (found 2026-12-04)."""
+    m = _RELEASE.match(ref) or (published and _RELEASE.match(published))
     if not m:
-        return None  # not a release tag (a test, a commit): nothing to compare
+        return None  # a test or a look at a commit: nothing to compare
     cff = (root / "CITATION.cff").read_text(encoding="utf-8")
     found = re.search(r"^version:\s*['\"]?v?([^'\"\s]+)", cff, re.MULTILINE)
     if not found or found.group(1) != m.group(1):
         named = found.group(1) if found else "none"
         return (
-            f"CITATION.cff says version {named}, the tag is {ref}: set version "
-            "and date-released, merge, and tag again."
+            f"CITATION.cff says version {named}, but {m.group(0)} is what will be "
+            "cited: set version and date-released, merge, and build again."
         )
     return None
 
 
-def build(ref: str, out: Path) -> list[str]:
+def build(ref: str, out: Path, published: str | None = None) -> list[str]:
     if out.exists() and any(out.iterdir()):
         raise SystemExit(f"{out} is not empty; give an empty or new folder.")
     archive = subprocess.run(
@@ -147,8 +159,9 @@ def build(ref: str, out: Path) -> list[str]:
     out.mkdir(parents=True, exist_ok=True)
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         tar.extractall(out, filter="data")
-    for target, source in REPLACED.items():
-        shutil.copyfile(out / source, out / target)
+    # Read first: the sources are in release/ and the targets may be in a
+    # left-out folder (.github), both removed below.
+    public = {t: (out / s).read_bytes() for t, s in REPLACED.items()}
     for doc, edits in PUBLIC_EDITS.items():
         target = out / doc
         text = target.read_text(encoding="utf-8")
@@ -165,17 +178,32 @@ def build(ref: str, out: Path) -> list[str]:
             shutil.rmtree(target)
         elif target.exists():
             target.unlink()
+    for target, data in public.items():
+        (out / target).parent.mkdir(parents=True, exist_ok=True)
+        (out / target).write_bytes(data)
     _drop_list_lines(out)
-    wrong = citation_mismatch(out, ref)
+    wrong = citation_mismatch(out, ref, published)
     return problems(out) + ([wrong] if wrong else [])
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("ref", help="the release tag, e.g. v0.9.0")
+    p.add_argument(
+        "ref", help="the release tag (v0.9.1), or main for a push without a release"
+    )
     p.add_argument("out", type=Path, help="an empty or new folder")
+    p.add_argument(
+        "--published",
+        help="for a push without a release: the latest release published on the "
+        "public repository, which CITATION.cff must name",
+    )
     args = p.parse_args(argv)
-    found = build(args.ref, args.out)
+    if not _RELEASE.match(args.ref) and not args.published:
+        print(
+            "Not a release tag: name the latest published release with --published vX.Y.Z."
+        )
+        return 1
+    found = build(args.ref, args.out, args.published)
     if found:
         print("Not ready to publish:")
         print("\n".join(f"  {f}" for f in found))

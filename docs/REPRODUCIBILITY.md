@@ -43,6 +43,8 @@ the identifier: tags can be moved, commits cannot.
 |---|---|---|---|---|---|---|
 | v0.1.0 | TBD | TBD | TBD | TBD | whispermlx large-v3 (float16); Omnilingual CTC 1B v2 (bfloat16) for ka; WhisperX large-v3 (float32) as fallback | first validated run |
 | v0.9.0 | 2026-12-03 | 770ec61 | TBD | TBD | as v0.1.0 | first public release: https://github.com/jimdaza/audio-to-insight (the same code, plus one README sentence), Zenodo 10.5281/zenodo.24796084 (all versions: 10.5281/zenodo.24795616) |
+| v0.9.1 | 2026-12-04 | b4d659c | TBD | TBD | as v0.1.0 | public release: plain MIT LICENSE with a NOTICE file, the DOI in CITATION.cff, the public-copy tests skip in the public repository; Zenodo 10.5281/zenodo.24802847 |
+| v0.9.2 | 2026-12-04 | b4d659c | - | - | - | published in the public repository only, on the same commit as v0.9.1 (no tag here); the same code as v0.9.1. Zenodo 10.5281/zenodo.24803281 |
 
 ```bash
 git tag v0.1.0 && git push origin v0.1.0

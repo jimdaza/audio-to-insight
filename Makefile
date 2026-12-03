@@ -184,6 +184,9 @@ linux-locks:  # Re-lock the Linux VM's environments from the Mac's locks (needs 
 	  --override requirements/omnilingual.linux.overrides.txt \
 	  -c requirements/omnilingual.lock.txt requirements/omnilingual.in \
 	  -o requirements/omnilingual.linux.lock.txt
+	$(LINUX_LOCK) --python-version 3.11 --only-binary :all: \
+	  -c requirements/pipeline.lock.txt requirements/test.in \
+	  -o requirements/test.linux.lock.txt
 
 .PHONY: update
 update:  ## Get the latest version (the Python environment is rebuilt only if the pins changed)
@@ -215,9 +218,9 @@ _after-update:
 	else echo "  Already the latest version."; fi
 
 .PHONY: public-copy
-public-copy:  ## The clean public copy of a release, without internal notes: TAG=v0.9.0 [OUT=folder]
-	@test -n "$(TAG)" || { echo 'Usage: make public-copy TAG=v0.9.0 [OUT=~/Desktop/audio-to-insight-public]'; exit 1; }
-	python3 scripts/public_copy.py "$(TAG)" "$(or $(OUT),$(HOME)/Desktop/audio-to-insight-$(TAG)-public)"
+public-copy:  ## The clean public copy, without internal notes: REF=v1.0.0 (a release), or REF=main PUBLISHED=vX.Y.Z (a push without a release) [OUT=folder]
+	@test -n "$(REF)" || { echo 'Usage: make public-copy REF=v1.0.0, or REF=main PUBLISHED=v0.9.2 [OUT=folder]'; exit 1; }
+	python3 scripts/public_copy.py "$(REF)" "$(or $(OUT),$(HOME)/Desktop/audio-to-insight-$(REF)-public)" $(if $(PUBLISHED),--published "$(PUBLISHED)")
 
 .PHONY: bundle
 bundle:  ## Zip this version for a colleague's Mac: code only, no secrets, no history (to ~/Desktop)

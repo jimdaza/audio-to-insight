@@ -6,6 +6,7 @@ left-out file."""
 from __future__ import annotations
 
 import importlib.util
+import re
 import subprocess
 from pathlib import Path
 
@@ -36,7 +37,32 @@ def copy(tmp_path_factory):
 
 def test_the_internal_notes_stay_out(copy):
     for path in public_copy.LEFT_OUT:
+        if path == ".github":  # the public copy has its own: the check below
+            continue
         assert not (copy / path).exists(), path
+    assert not (copy / ".github" / "workflows" / "opencode.yml").exists()
+    assert not (copy / ".github" / "opencode-ci.json").exists()
+
+
+def test_the_public_copy_checks_itself_on_github(copy):
+    """The full test suite and the lint run on GitHub for every push to the
+    public repository, with every input pinned."""
+    workflow = (copy / ".github" / "workflows" / "tests.yml").read_text()
+    assert sorted(p.name for p in (copy / ".github").rglob("*") if p.is_file()) == [
+        "tests.yml"
+    ]
+    assert (
+        "requirements/test.linux.lock.txt" in workflow
+        and "--require-hashes" in workflow
+    )
+    assert "pytest" in workflow and "ruff check" in workflow
+    for line in workflow.splitlines():
+        if "uses:" in line:
+            assert re.search(r"@[0-9a-f]{40}\b", line), line  # pinned by commit
+    rclone = re.search(
+        r"SHA256_RCLONE=([0-9a-f]{64})", (REPO / "vm/Dockerfile").read_text()
+    )
+    assert rclone and rclone.group(1) in workflow  # the same rclone as the VM
 
 
 def test_the_code_is_the_tags_byte_for_byte(copy):
@@ -54,6 +80,16 @@ def test_the_readme_says_where_the_comments_point(copy):
     text = (copy / "README.md").read_text()
     assert "not part of this public copy" in text
     assert "docs/STATUS.md" not in text and "docs/OVERVIEW.md" not in text
+
+
+def test_a_file_the_copy_supplies_is_no_broken_pointer(tmp_path):
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "X.md").write_text(
+        "The check is .github/workflows/tests.yml; the old one .github/x.yml.\n"
+    )
+    assert public_copy.problems(tmp_path) == ["docs/X.md:1: points at .github"]
+    (tmp_path / "docs" / "X.md").write_text("The check: .github/workflows/tests.yml.\n")
+    assert public_copy.problems(tmp_path) == []
 
 
 def test_a_broken_pointer_is_refused(tmp_path):
@@ -80,3 +116,13 @@ def test_the_vm_guide_points_at_the_public_repository(copy):
 def test_the_citation_names_the_released_version(tmp_path, ref, version, refused):
     (tmp_path / "CITATION.cff").write_text(f"cff-version: 1.2.0\nversion: {version}\n")
     assert (public_copy.citation_mismatch(tmp_path, ref) is not None) == refused
+
+
+def test_a_push_without_a_release_cites_the_latest_published_one(tmp_path):
+    """Found 2026-12-04: main said 0.9.3, a version never published."""
+    (tmp_path / "CITATION.cff").write_text("cff-version: 1.2.0\nversion: 0.9.3\n")
+    assert public_copy.citation_mismatch(tmp_path, "main", "v0.9.2")
+    (tmp_path / "CITATION.cff").write_text("cff-version: 1.2.0\nversion: 0.9.2\n")
+    assert public_copy.citation_mismatch(tmp_path, "main", "v0.9.2") is None
+    # Without naming it, a push without a release is refused outright.
+    assert public_copy.main(["main", str(tmp_path / "out")]) == 1

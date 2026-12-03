@@ -1,6 +1,7 @@
 # Keep this file true to the code: it is what a reader cites (corrected
 # 2026-10-31: it still described a redaction stage and an egress log, both
-# removed long ago). `version` and `date-released` change with every
+# removed long ago). `version` and `date-released` name the latest release
+# published on the public repository; they change only for the next
 # release, before it is tagged (make public-copy refuses a mismatch).
 # `doi` is Zenodo's concept DOI: all versions, always the newest; each
 # release's own DOI is on its Zenodo page.
@@ -43,5 +44,5 @@ keywords:
   - data protection
   - reproducible research
 license: MIT
-version: 0.9.1
-date-released: 2026-12-03
+version: 0.9.2
+date-released: 2026-12-04
