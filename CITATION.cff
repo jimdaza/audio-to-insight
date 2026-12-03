@@ -1,7 +1,9 @@
 # Keep this file true to the code: it is what a reader cites (corrected
 # 2026-10-31: it still described a redaction stage and an egress log, both
-# removed long ago). Filled in for the public release v0.9.0 (2026-12-03);
-# the Zenodo DOI goes under `identifiers` once the release is archived.
+# removed long ago). `version` and `date-released` change with every
+# release, before it is tagged (make public-copy refuses a mismatch).
+# `doi` is Zenodo's concept DOI: all versions, always the newest; each
+# release's own DOI is on its Zenodo page.
 cff-version: 1.2.0
 title: "audio-to-insight: a local-first, open-source pipeline from multilingual interview audio to reviewed transcripts, translations and AI coding"
 message: "If you use this software, please cite it using these metadata."
@@ -12,6 +14,11 @@ authors:
     orcid: "https://orcid.org/0000-0001-9902-5440"
     affiliation: "German Cancer Research Center (DKFZ), Division of Policy and Implementation Research for Cancer Prevention (C170)"
 repository-code: "https://github.com/jimdaza/audio-to-insight"
+doi: 10.5281/zenodo.24795616
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24795616
+    description: "All versions (Zenodo concept DOI)"
 abstract: >-
   A local-first, open-source pipeline for qualitative interview research.
   Interview audio is transcribed, aligned and diarized entirely on the
@@ -36,5 +43,5 @@ keywords:
   - data protection
   - reproducible research
 license: MIT
-version: 0.9.0
+version: 0.9.1
 date-released: 2026-12-03

@@ -19,17 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-NOTE ON MODEL WEIGHTS
-
-This license covers the pipeline source code only. It does not cover the model
-weights the pipeline downloads at setup time, which carry their own terms:
-
-  - OpenAI Whisper (large-v3)        MIT
-  - pyannote speaker-diarization-3.1 gated; requires accepting the model terms
-                                     on Hugging Face before download
-  - wav2vec2 alignment models        see each model card
-
-No model weights are redistributed in this repository.

@@ -1,0 +1,29 @@
+audio-to-insight
+Copyright (c) 2026 Jimmy Daza
+
+The source code is licensed under the MIT License (see LICENSE). That
+license covers the code only. This repository also contains, and the
+pipeline downloads, material from others under their own terms.
+
+Included in this repository
+---------------------------
+
+model-pack/speaker-diarization-community-1/
+  pyannote speaker-diarization-community-1, by pyannoteAI, Herve Bredin
+  and contributors, https://huggingface.co/pyannote/speaker-diarization-community-1
+  License: CC-BY-4.0. Included unmodified; its credit is in NOTICE.txt in
+  that folder and the checksum of every file in model-pack/PACK.json.
+
+speech-test/
+  Two LibriVox readings (English and German), public domain. Credited in
+  speech-test/NOTICE.txt.
+
+Downloaded at first use, not included here
+------------------------------------------
+
+  - Whisper large-v3 (OpenAI): MIT
+  - Omnilingual ASR (Meta): see its model card
+  - VoxLingua107 language identification (SpeechBrain): see its model card
+  - wav2vec2 alignment models: see each model card
+  - a language model used for translation and coding, through a service
+    or Ollama: see that service's terms or the model card

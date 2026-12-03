@@ -21,6 +21,10 @@ spec.loader.exec_module(public_copy)
 
 @pytest.fixture(scope="module")
 def copy(tmp_path_factory):
+    if not (REPO / "release" / "DATA-PROTECTION.md").is_file():
+        # The public repository is itself such a copy: these tests check how
+        # the private repository makes it, and run only there.
+        pytest.skip("the public copy is made from the private repository")
     if subprocess.run(
         ["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, check=False
     ).returncode:
@@ -62,3 +66,17 @@ def test_the_vm_guide_points_at_the_public_repository(copy):
     text = (copy / "docs/VM.md").read_text()
     assert "github.com/jimdaza/audio-to-insight /srv" in text
     assert "audio-to-insight-Mac" not in text and "is private" not in text
+
+
+@pytest.mark.parametrize(
+    ("ref", "version", "refused"),
+    [
+        ("v0.9.1", "0.9.1", False),
+        ("v0.9.1", "0.9.0", True),  # found on 2026-12-03, before publishing
+        ("v1.0.0", "'1.0.0'", False),
+        ("HEAD", "0.0.1", False),  # not a release: nothing to compare
+    ],
+)
+def test_the_citation_names_the_released_version(tmp_path, ref, version, refused):
+    (tmp_path / "CITATION.cff").write_text(f"cff-version: 1.2.0\nversion: {version}\n")
+    assert (public_copy.citation_mismatch(tmp_path, ref) is not None) == refused

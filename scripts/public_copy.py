@@ -116,6 +116,26 @@ def _drop_list_lines(root: Path) -> None:
     readme.write_text("".join(keep), encoding="utf-8")
 
 
+_RELEASE = re.compile(r"^v(\d+\.\d+\.\d+)$")
+
+
+def citation_mismatch(root: Path, ref: str) -> str | None:
+    """For a release tag (vX.Y.Z): CITATION.cff must name that version, or
+    "Cite this repository" and the archive would name the wrong one."""
+    m = _RELEASE.match(ref)
+    if not m:
+        return None  # not a release tag (a test, a commit): nothing to compare
+    cff = (root / "CITATION.cff").read_text(encoding="utf-8")
+    found = re.search(r"^version:\s*['\"]?v?([^'\"\s]+)", cff, re.MULTILINE)
+    if not found or found.group(1) != m.group(1):
+        named = found.group(1) if found else "none"
+        return (
+            f"CITATION.cff says version {named}, the tag is {ref}: set version "
+            "and date-released, merge, and tag again."
+        )
+    return None
+
+
 def build(ref: str, out: Path) -> list[str]:
     if out.exists() and any(out.iterdir()):
         raise SystemExit(f"{out} is not empty; give an empty or new folder.")
@@ -146,7 +166,8 @@ def build(ref: str, out: Path) -> list[str]:
         elif target.exists():
             target.unlink()
     _drop_list_lines(out)
-    return problems(out)
+    wrong = citation_mismatch(out, ref)
+    return problems(out) + ([wrong] if wrong else [])
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -156,7 +177,7 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
     found = build(args.ref, args.out)
     if found:
-        print("Not ready to publish: kept documents point at left-out files:")
+        print("Not ready to publish:")
         print("\n".join(f"  {f}" for f in found))
         return 1
     print(f"Public copy of {args.ref} in {args.out}")

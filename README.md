@@ -1,5 +1,7 @@
 # audio-to-insight
 
+[![DOI](https://zenodo.org/badge/github/1482564113.svg)](https://doi.org/10.5281/zenodo.24795616)
+
 Offline-first pipeline turning multilingual research interview audio into
 reviewer-ready transcripts.
 
@@ -149,15 +151,7 @@ Comments in the code refer to the project's internal decision notes
 
 MIT. See `LICENSE`.
 
-Model weights carry their own licenses. Whisper is MIT. pyannote's
-speaker-diarization-community-1 (pyannoteAI, Herve Bredin and contributors,
-https://huggingface.co/pyannote/speaker-diarization-community-1) is
-CC-BY-4.0; it is included unmodified in `model-pack/`, with its credit in
-`model-pack/speaker-diarization-community-1/NOTICE.txt` and the checksum of
-every file in `PACK.json`, so no Hugging Face account is needed. The
-other models (Omnilingual ASR, the VoxLingua107 language identification,
-the wav2vec2 alignment models, and any language model in Ollama) are
-downloaded at first use under their own licenses; none is included here.
-
-The install's speech test uses two public-domain LibriVox readings
-(`speech-test/`, credited in its NOTICE.txt).
+The code alone is MIT. The speaker model included in `model-pack/`
+(pyannote speaker-diarization-community-1, CC-BY-4.0), the two
+public-domain readings in `speech-test/`, and the models downloaded at
+first use each carry their own terms: see `NOTICE`.
