@@ -173,7 +173,12 @@ cmd_build() {
   # image has no git): nothing untracked can enter the image.
   git -C "$REPO" archive --format=tar HEAD | tar -x -C "$ctx" || { rm -rf "$ctx"; die "git archive failed"; }
   printf '%s %s %s\n' "$sha" "$tag" "$(date -u +%Y-%m-%d)" > "$ctx/VERSION"
-  local build=(--network "$NETWORK" -f "$ctx/vm/Dockerfile" -t "$img")
+  # The build runs on BuildKit's own default network: BuildKit refuses
+  # bridge by name ("network mode \"bridge\" not supported by buildkit",
+  # Debian 13, buildx 0.13.1, found 2026-12-10). Only bridge is mapped;
+  # host, none and a custom network pass through. The container still
+  # runs on $NETWORK (bridge is valid for docker run).
+  local build=(--network "${NETWORK/bridge/default}" -f "$ctx/vm/Dockerfile" -t "$img")
   [ -s "$SETTINGS/ca.crt" ] && build+=(--secret "id=ca,src=$SETTINGS/ca.crt")
   local var
   for var in HTTPS_PROXY HTTP_PROXY NO_PROXY https_proxy http_proxy no_proxy; do

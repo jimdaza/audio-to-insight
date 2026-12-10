@@ -47,6 +47,12 @@ division's interview projects; translation and the AI coding pass are being
 evaluated. Validation against manual analysis is part of the thesis and not
 yet complete.
 
+**The outputs are not validated yet.** Every transcript, translation and AI
+code must be checked by a person before it is used. The pipeline already
+requires this for its own steps (reviewers correct and de-identify every
+transcript; people review the AI's codes); it applies to anyone using the
+software.
+
 ---
 
 ## Quick start

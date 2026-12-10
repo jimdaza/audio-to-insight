@@ -25,6 +25,21 @@ def _own_home_folder(tmp_path_factory, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_real_notifications(monkeypatch):
+    """No test flashes a real Mac notification: the designed off switch is
+    set for every test (tests/test_notify.py opts back in explicitly and
+    stubs osascript)."""
+    monkeypatch.setenv("AUDIO_TO_INSIGHT_NOTIFY", "0")
+
+
+@pytest.fixture(autouse=True)
+def _no_browser(monkeypatch):
+    """No test opens a browser window: scripts/nextcloud_login.sh skips its
+    `open` when this is 1 (it still prints the login address)."""
+    monkeypatch.setenv("AUDIO_TO_INSIGHT_NO_BROWSER", "1")
+
+
+@pytest.fixture(autouse=True)
 def _an_apple_silicon_mac(monkeypatch):
     """Tests describe an Apple Silicon Mac, whatever machine runs them (the
     GPU engines' defaults); tests/test_platforms.py covers the CPU machines

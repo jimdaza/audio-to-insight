@@ -293,8 +293,8 @@ project-template:  ## Rebuild templates/Project_Template.zip from layout.py
 # The pipeline's own Python, where pytest and ruff are installed.
 DEV_PY := $(shell p="$(NATIVE_HOME)/venv/bin/python"; [ -x "$$p" ] && echo "$$p" || echo python3)
 
-test:  ## Run unit tests (no network needed)
-	$(DEV_PY) -m pytest tests/ -v
+test:  ## Run unit tests (no network needed); no Mac notifications, no browser windows
+	AUDIO_TO_INSIGHT_NO_BROWSER=1 AUDIO_TO_INSIGHT_NOTIFY=0 $(DEV_PY) -m pytest tests/ -v
 
 .PHONY: lint
 lint:  ## Lint and format

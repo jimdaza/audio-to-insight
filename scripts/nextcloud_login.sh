@@ -59,7 +59,9 @@ fi
 say "   A browser window opens: log in to Nextcloud as usual, then click"
 say "   'Grant access'. If no window opens, open this address yourself:"
 say "     $login_url"
-if command -v open >/dev/null 2>&1; then
+# AUDIO_TO_INSIGHT_NO_BROWSER=1 (tests and harnesses) never opens a window;
+# the address above is printed all the same.
+if [ "${AUDIO_TO_INSIGHT_NO_BROWSER:-0}" != "1" ] && command -v open >/dev/null 2>&1; then
   open "$login_url" >/dev/null 2>&1 || true
 fi
 say "   Waiting for the login (up to $((WAIT_SECONDS / 60)) minutes)..."

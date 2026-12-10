@@ -129,6 +129,17 @@ class TestTheContainer:
         ):
             assert flag in VM_SH, flag
 
+    def test_the_build_uses_the_default_network(self):
+        """BuildKit refuses --network bridge by name ("network mode
+        \"bridge\" not supported by buildkit", Debian 13, buildx 0.13.1,
+        found 2026-12-10): the image build maps bridge to BuildKit's
+        default network and keeps host, none and a custom network; only
+        docker run carries NETWORK as set."""
+        assert '--network "${NETWORK/bridge/default}"' in VM_SH
+        # The run is unchanged: bridge is valid for docker run.
+        assert '--network "$NETWORK" --stop-timeout 120' in VM_SH
+        assert '--network "$NETWORK" -f' not in VM_SH
+
     def test_swap_for_whispers_loading(self):
         """Whisper float32 peaks at about 12.5 GB while loading (measured in
         the image): the install offers swap, the container may use it."""

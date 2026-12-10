@@ -388,6 +388,7 @@ class TestPipeline:
 def mlx(monkeypatch):
     """Stand-ins for mlx, mlx_whisper and whispermlx, recording what the
     runner asked for."""
+    import importlib.machinery
     import sys
     import types
 
@@ -474,6 +475,12 @@ def mlx(monkeypatch):
         "whispermlx.asr": asr,
         "whispermlx.audio": audio,
     }.items():
+        # A stand-in needs a module spec: importlib.util.find_spec raises
+        # ValueError on __spec__ is None (transformers probes packages at
+        # import, and mlx_runner._quiet imports lightning and transformers).
+        module.__spec__ = importlib.machinery.ModuleSpec(
+            name, loader=None, is_package="." not in name
+        )
         monkeypatch.setitem(sys.modules, name, module)
     return seen
 

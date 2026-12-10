@@ -86,6 +86,11 @@ def _login(server):
         "HOME": os.environ.get("HOME", "/tmp"),
         "A2I_POLL_SECONDS": "0",
         "A2I_LOGIN_WAIT_SECONDS": "5",
+        # Forwarded from the harness (conftest.py: no browser windows); the
+        # rest of this env stays deliberately minimal.
+        "AUDIO_TO_INSIGHT_NO_BROWSER": os.environ.get(
+            "AUDIO_TO_INSIGHT_NO_BROWSER", "0"
+        ),
     }
     return subprocess.run(
         ["bash", str(SCRIPT), server],

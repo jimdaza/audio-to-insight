@@ -5,6 +5,7 @@ on the CPU (faster-whisper). mlx is a stand-in here."""
 
 from __future__ import annotations
 
+import importlib.machinery
 import sys
 import types
 from pathlib import Path
@@ -58,6 +59,11 @@ def fake_mlx(monkeypatch):
         "mlx_whisper.decoding": decoding,
         "mlx_whisper.load_models": load_models,
     }.items():
+        # A stand-in needs a module spec: importlib.util.find_spec raises
+        # ValueError on __spec__ is None (see test_whispermlx.py).
+        module.__spec__ = importlib.machinery.ModuleSpec(
+            name, loader=None, is_package="." not in name
+        )
         monkeypatch.setitem(sys.modules, name, module)
     lid_runner._whisper_model.cache_clear()
     yield asked
